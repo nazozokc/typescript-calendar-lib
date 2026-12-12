@@ -1,20 +1,21 @@
 import type { CalendarOptions } from "@typescript-calendar-lib/core";
 import {
-  createDate,
   getMonthName,
   getYearMonth,
-  lastDayOfMonth,
-  MAX_YEAR,
-  MIN_YEAR,
+  sortRange,
 } from "@typescript-calendar-lib/core";
 import type { SelectionMode } from "@typescript-calendar-lib/tui";
 import { keyToAction } from "@typescript-calendar-lib/tui";
-import { getSwipeDirection, uiString } from "@typescript-calendar-lib/web";
+import {
+  createSwipeTracker,
+  getYearOptions,
+  MONTH_NUMBERS,
+  uiString,
+} from "@typescript-calendar-lib/web";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { useCallback, useEffect, useRef } from "react";
 import { Calendar, type CalendarProps } from "./Calendar.tsx";
 import { useCalendarState } from "./hooks.ts";
-import { buildRangePreview } from "./range-preview.ts";
 import type { CalendarSize } from "./size.ts";
 import type {
   ColorSchemeName,
@@ -150,16 +151,13 @@ export function InteractiveCalendar(props: InteractiveCalendarProps) {
 
   const {
     state,
-    moveCursor,
     goPrev,
     goNext,
     goToday,
     goToMonth,
-    navigateYear,
-    setCursorToDate,
-    clearSelection,
     selectDateAt,
     setHoveredDate,
+    applyKeyAction,
   } = hook;
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -188,46 +186,40 @@ export function InteractiveCalendar(props: InteractiveCalendarProps) {
 
   // スワイプは pointerdown/up の座標差だけで判定する。クリック（タップ）は
   // 移動量が閾値未満なので選択動作と衝突しない。
-  const swipeStartRef = useRef<{
-    x: number;
-    y: number;
-    pointerId: number;
-  } | null>(null);
+  const swipeTracker = useRef(createSwipeTracker()).current;
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
       if (!swipeToNavigate) return;
-      swipeStartRef.current = {
-        x: event.clientX,
-        y: event.clientY,
-        pointerId: event.pointerId,
-      };
+      swipeTracker.start(
+        { x: event.clientX, y: event.clientY },
+        event.pointerId,
+      );
     },
-    [swipeToNavigate],
+    [swipeToNavigate, swipeTracker],
   );
   const handlePointerUp = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
-      const start = swipeStartRef.current;
-      swipeStartRef.current = null;
-      if (!swipeToNavigate) return;
-      if (start === null || start.pointerId !== event.pointerId) return;
-      const direction = getSwipeDirection(start, {
-        x: event.clientX,
-        y: event.clientY,
-      });
+      if (!swipeToNavigate) {
+        swipeTracker.cancel();
+        return;
+      }
+      const direction = swipeTracker.end(
+        { x: event.clientX, y: event.clientY },
+        event.pointerId,
+      );
       if (direction === "next") goNext();
       if (direction === "prev") goPrev();
     },
-    [goNext, goPrev, swipeToNavigate],
+    [goNext, goPrev, swipeToNavigate, swipeTracker],
   );
   const handlePointerCancel = useCallback(() => {
-    swipeStartRef.current = null;
-  }, []);
+    swipeTracker.cancel();
+  }, [swipeTracker]);
 
   // 確定済みの選択範囲は、次のピックが始まるまでプレビューとして表示し続ける。
   // 未確定なら選択済み日付とホバー日付の間を範囲プレビューとして表示する。
   const rangePreview =
-    hook.selectedRange ??
-    buildRangePreview(hook.selectedDate, hook.hoveredDate);
+    hook.selectedRange ?? sortRange(hook.selectedDate, hook.hoveredDate);
 
   // カーソルが動いたときだけ、そのセルへフォーカスを移す（初回マウントでは動かさない）。
   // 位置のオブジェクトは状態再構築のたびに作り直されるため、参照ではなく row/col で比較する
@@ -250,49 +242,14 @@ export function InteractiveCalendar(props: InteractiveCalendarProps) {
       const action = keyToAction(e.key, e);
       if (action === undefined) return;
       e.preventDefault();
-      switch (action) {
-        case "prev":
-          goPrev();
-          break;
-        case "next":
-          goNext();
-          break;
-        case "prevYear":
-          navigateYear("prev");
-          break;
-        case "nextYear":
-          navigateYear("next");
-          break;
-        case "firstDay":
-          setCursorToDate(createDate(state.year, state.month - 1, 1));
-          break;
-        case "lastDay":
-          setCursorToDate(lastDayOfMonth(state.year, state.month));
-          break;
-        case "clear":
-          clearSelection();
-          break;
-        default:
-          moveCursor(action);
-      }
+      applyKeyAction(action);
     },
-    [
-      moveCursor,
-      goPrev,
-      goNext,
-      navigateYear,
-      setCursorToDate,
-      clearSelection,
-      state.year,
-      state.month,
-    ],
+    [applyKeyAction],
   );
 
   const displayLocale = state.options.locale ?? "en";
-  const years = Array.from(
-    { length: 21 },
-    (_, i) => state.year - 10 + i,
-  ).filter((year) => year >= MIN_YEAR && year <= MAX_YEAR);
+  const years = getYearOptions(state.year);
+  const months = MONTH_NUMBERS;
 
   const headerStart = showNavigation
     ? [
@@ -312,7 +269,7 @@ export function InteractiveCalendar(props: InteractiveCalendarProps) {
             goToMonth(state.year, Number(event.currentTarget.value))
           }
         >
-          {Array.from({ length: 12 }, (_, i) => i + 1).map((month) => (
+          {months.map((month) => (
             <option key={month} value={month}>
               {getMonthName(displayLocale, month)}
             </option>

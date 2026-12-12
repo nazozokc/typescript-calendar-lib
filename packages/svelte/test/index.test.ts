@@ -563,12 +563,12 @@ describe("Calendar selected / cursorDate", () => {
     expect(table).not.toHaveAttribute("aria-label");
   });
 
-  test("selected の日にちに is-selected クラスが付く", () => {
+  test("selectedDate の日にちに is-selected クラスが付く", () => {
     const { container } = render(Calendar, {
       props: {
         year: 2026,
         month: 9,
-        selected: new Date(2026, 8, 10),
+        selectedDate: new Date(2026, 8, 10),
         today: TODAY,
       },
     });
@@ -577,7 +577,7 @@ describe("Calendar selected / cursorDate", () => {
     expect(cell!.textContent).toBe("10");
   });
 
-  test("selectedDate エイリアスも selected と同じように効く", () => {
+  test("selectedDate で選択日を指定できる", () => {
     const { container } = render(Calendar, {
       props: {
         year: 2026,
@@ -605,25 +605,25 @@ describe("Calendar selected / cursorDate", () => {
     expect(cell!.textContent).toBe("12");
   });
 
-  test("当月外の selected にはクラスが付かない", () => {
+  test("当月外の selectedDate にはクラスが付かない", () => {
     const { container } = render(Calendar, {
       props: {
         year: 2026,
         month: 9,
-        selected: new Date(2026, 10, 5),
+        selectedDate: new Date(2026, 10, 5),
         today: TODAY,
       },
     });
     expect(container.querySelector("td.is-selected")).toBeNull();
   });
 
-  test("interactive で selected の gridcell に aria-selected=true が付く", () => {
+  test("interactive で selectedDate の gridcell に aria-selected=true が付く", () => {
     const { container } = render(Calendar, {
       props: {
         year: 2026,
         month: 9,
         interactive: true,
-        selected: new Date(2026, 8, 10),
+        selectedDate: new Date(2026, 8, 10),
         today: TODAY,
       },
     });
@@ -638,7 +638,7 @@ describe("Calendar selected / cursorDate", () => {
         year: 2026,
         month: 9,
         interactive: true,
-        selected: new Date(2026, 8, 10),
+        selectedDate: new Date(2026, 8, 10),
         today: TODAY,
       },
     });
@@ -663,7 +663,7 @@ describe("Calendar selected / cursorDate", () => {
       props: {
         year: 2026,
         month: 9,
-        selected: new Date(2026, 8, 10),
+        selectedDate: new Date(2026, 8, 10),
         cursorDate: new Date(2026, 8, 12),
         today: TODAY,
       },
@@ -1127,7 +1127,7 @@ describe("Calendar アクセシビリティ parity", () => {
         year: 2026,
         month: 9,
         interactive: true,
-        selected: new Date(2026, 8, 15),
+        selectedDate: new Date(2026, 8, 15),
       },
     });
     expect(container.querySelector("td.is-selected")).toHaveAttribute(

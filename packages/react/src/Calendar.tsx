@@ -4,22 +4,16 @@ import type {
 } from "@typescript-calendar-lib/core";
 import {
   buildMonthGrid,
-  createDate,
-  getCalendarCellState,
-  getISOWeek,
   getMonthName,
   getWeekdayHeaders,
-  getWeekOfYear,
   getYearMonth,
-  isSameDay,
 } from "@typescript-calendar-lib/core";
 import {
+  composeDayCell,
   formatCellLabel,
   getBlankClasses,
-  getCellStateClasses,
   getFocusDate,
-  getSelectionCellClasses,
-  joinCellClassLists,
+  getWeekNumberForRow,
   uiString,
 } from "@typescript-calendar-lib/web";
 import type {
@@ -217,16 +211,6 @@ export function Calendar({
   // 週番号の行ヘッダー（scope="row"）用ラベル。行ごとに一意の名前にするため
   // 番号を含める（aria-label が内容の数字を上書きしないように）
   const weekLabel = uiString("weekNumber", locale);
-  const weekOf = (row: (number | null)[]): number | null => {
-    const firstIdx = row.findIndex((d) => d !== null);
-    if (firstIdx === -1) return null;
-    const firstDate = createDate(displayYear, displayMonth - 1, row[firstIdx]!);
-    // 行の先頭実セルを基準にする。週開始日に戻すと 1 月の先頭行が前年の
-    // 最終週（53）として表示されてしまう。
-    return weekStart === "monday"
-      ? getISOWeek(firstDate)
-      : getWeekOfYear(firstDate);
-  };
   // インタラクティブ時のみ APG の grid セマンティクスを付与する。
   // 静的表示ではネイティブの table/cell セマンティクスをそのまま使う。
   const gridRole = interactive ? "grid" : undefined;
@@ -299,7 +283,12 @@ export function Calendar({
         <tbody>
           {grid.map((row, i) => {
             if (row.every((d) => d === null)) return null;
-            const week = weekOf(row);
+            const week = getWeekNumberForRow(
+              row,
+              displayYear,
+              displayMonth,
+              weekStart,
+            );
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: 月グリッドは静的で並び順が変わらない
               <tr key={i}>
@@ -326,40 +315,29 @@ export function Calendar({
                     // biome-ignore-end lint/suspicious/noArrayIndexKey: 上記と同じ理由
                   }
                   // 1セルにつき Date・状態・クラスを1回だけ計算する。
-                  // Date は year/month 固定で day のみ変わるため createDate で正確に作る
-                  const date = createDate(displayYear, displayMonth - 1, day);
-                  const state = getCalendarCellState(date, {
+                  const cell = composeDayCell(displayYear, displayMonth, day, {
                     today,
                     holidayLocale,
                     highlight,
                     range,
+                    rangePreview,
+                    hoveredDate,
+                    selectedDate,
+                    focusDate,
                     isDateDisabled,
                   });
-                  const className =
-                    joinCellClassLists(
-                      getCellStateClasses(state),
-                      getSelectionCellClasses(date, {
-                        range,
-                        rangePreview,
-                        hoveredDate,
-                        selected: selectedDate,
-                        cursorDate: focusDate,
-                      }),
-                    ) || undefined;
-                  const selected =
-                    selectedDate !== null && isSameDay(date, selectedDate);
-                  const cursor =
-                    focusDate !== null && isSameDay(date, focusDate);
                   // cellData はセルごとに1回だけ解決し、クリック時と描画時で同じ値を渡す
                   const data =
-                    interactive || renderCell ? cellData?.(date) : undefined;
+                    interactive || renderCell
+                      ? cellData?.(cell.date)
+                      : undefined;
                   const onClick =
-                    interactive && !state.isDisabled
-                      ? () => handleCellClick(date, data)
+                    interactive && !cell.state.isDisabled
+                      ? () => handleCellClick(cell.date, data)
                       : undefined;
                   const onEnter =
-                    interactive && !state.isDisabled
-                      ? () => handleCellHover(date)
+                    interactive && !cell.state.isDisabled
+                      ? () => handleCellHover(cell.date)
                       : undefined;
                   return (
                     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: interactive 時は td に role=gridcell が付き aria-selected は有効（role が動的なため静的解析できない）
@@ -367,10 +345,10 @@ export function Calendar({
                       // パディングセル（key=j）との衝突を避けるため日番号に "d-" を付与する。日番号は列位置 j と異なり配列の index ではない
                       key={`d-${day}`}
                       role={cellRole}
-                      className={className}
-                      aria-selected={selected || undefined}
-                      aria-current={state.isToday ? "date" : undefined}
-                      aria-disabled={state.isDisabled || undefined}
+                      className={cell.className}
+                      aria-selected={cell.isSelected || undefined}
+                      aria-current={cell.state.isToday ? "date" : undefined}
+                      aria-disabled={cell.state.isDisabled || undefined}
                     >
                       {interactive ? (
                         <button
@@ -378,22 +356,22 @@ export function Calendar({
                           className="calendar-day-btn"
                           onClick={onClick}
                           onMouseEnter={onEnter}
-                          tabIndex={cursor ? 0 : -1}
-                          data-cursor={cursor ? "true" : undefined}
+                          tabIndex={cell.isFocusable ? 0 : -1}
+                          data-cursor={cell.isFocusable ? "true" : undefined}
                           aria-label={formatCellLabel(
                             locale,
                             displayYear,
                             displayMonth,
                             day,
                           )}
-                          disabled={state.isDisabled}
+                          disabled={cell.state.isDisabled}
                         >
                           {renderCell
-                            ? renderCell(day, date, state, data)
+                            ? renderCell(day, cell.date, cell.state, data)
                             : day}
                         </button>
                       ) : renderCell ? (
-                        renderCell(day, date, state, data)
+                        renderCell(day, cell.date, cell.state, data)
                       ) : (
                         day
                       )}

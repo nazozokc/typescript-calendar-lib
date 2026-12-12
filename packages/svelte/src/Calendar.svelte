@@ -1,23 +1,18 @@
 <script lang="ts">
   import type { CalendarCellState, CalendarOptions } from "@typescript-calendar-lib/core";
+  import type { DayCellViewModel } from "@typescript-calendar-lib/web";
   import {
     buildMonthGrid,
-    createDate,
-    getCalendarCellState,
-    getISOWeek,
     getMonthName,
-    getWeekOfYear,
     getWeekdayHeaders,
     getYearMonth,
-    isSameDay,
   } from "@typescript-calendar-lib/core";
   import {
+    composeDayCell,
     formatCellLabel,
     getBlankClasses,
-    getCellStateClasses,
     getFocusDate,
-    getSelectionCellClasses,
-    joinCellClassLists,
+    getWeekNumberForRow,
     uiString,
   } from "@typescript-calendar-lib/web";
   import type { CalendarSize } from "./size.js";
@@ -58,8 +53,6 @@
     /** 今日の基準日。カラースキームの today 着色に使用 */
     today?: Date;
     /** 選択済み日付。該当セルに is-selected クラスが付く */
-    selected?: Date | null;
-    /** React と同じ名前で選択日を渡せるエイリアス。指定時は selected より優先される */
     selectedDate?: Date | null;
     /** カーソル位置の日付。該当セルに is-cursor クラスが付く */
     cursorDate?: Date | null;
@@ -132,7 +125,6 @@
     range,
     rangePreview,
     today,
-    selected,
     selectedDate,
     cursorDate,
     hoveredDate,
@@ -188,10 +180,8 @@
     }),
   );
 
-  // React と名前を揃えたい consumer 向けのエイリアス。selected より優先する。
-  const effectiveSelected = $derived(
-    selectedDate !== undefined ? selectedDate : selected,
-  );
+  // React と名前を揃えた selectedDate が選択状態の唯一の入力になる。
+  const effectiveSelected = $derived(selectedDate ?? null);
 
   // "auto" は OS の prefers-color-scheme に追従する。SSR では light 相当。
   let prefersDark = $state(false);
@@ -207,51 +197,21 @@
     resolveAutoColorScheme(colorScheme, prefersDark),
   );
 
-  const cellDate = (day: number): Date =>
-    createDate(yearMonth.year, yearMonth.month - 1, day);
-
   /**
-   * 1セルぶんの表示データ（Date・状態・クラス・aria 用の状態）を1回の計算でまとめる。
-   * テンプレートはこの結果だけを参照するので、セルあたりの状態計算は1回になる。
+   * 1セルぶんの表示データ。計算は web の composeDayCell に集約されている。
    */
-  interface DayCell {
-    date: Date;
-    state: CalendarCellState;
-    className: string | undefined;
-    isSelected: boolean;
-    isCursor: boolean;
-    isDisabled: boolean;
-  }
-
-  const dayCell = (day: number): DayCell => {
-    const date = cellDate(day);
-    const state = getCalendarCellState(date, {
+  const dayCell = (day: number) =>
+    composeDayCell(yearMonth.year, yearMonth.month, day, {
       today,
       holidayLocale,
       highlight,
       range,
+      rangePreview,
+      hoveredDate,
+      selectedDate: effectiveSelected,
+      focusDate,
       isDateDisabled,
     });
-    const className =
-      joinCellClassLists(
-        getCellStateClasses(state),
-        getSelectionCellClasses(date, {
-          range,
-          rangePreview,
-          hoveredDate,
-          selected: effectiveSelected,
-          cursorDate: focusDate,
-        }),
-      ) || undefined;
-    return {
-      date,
-      state,
-      className,
-      isSelected: effectiveSelected != null && isSameDay(date, effectiveSelected),
-      isCursor: focusDate != null && isSameDay(date, focusDate),
-      isDisabled: state.isDisabled,
-    };
-  };
 
   /**
    * renderCell の戻り値が Snippet なら {@render}、文字列ならテキストとして扱う。
@@ -259,26 +219,12 @@
    */
   const isSnippet = (value: string | Snippet): value is Snippet =>
     typeof value === "function";
-  const weekOf = (row: (number | null)[]): number | null => {
-    const firstIdx = row.findIndex((d) => d !== null);
-    if (firstIdx === -1) return null;
-    const firstDate = createDate(
-      yearMonth.year,
-      yearMonth.month - 1,
-      row[firstIdx]!,
-    );
-    // 行の先頭実セルを基準にする。週開始日に戻すと 1 月の先頭行が前年の
-    // 最終週（53）として表示されてしまう。
-    return weekStart === "monday"
-      ? getISOWeek(firstDate)
-      : getWeekOfYear(firstDate);
-  };
-  const handleCellClick = (cell: DayCell) => {
+  const handleCellClick = (cell: DayCellViewModel) => {
     if (interactive && onDateClick) {
       onDateClick(cell.date, cellData?.(cell.date));
     }
   };
-  const handleCellHover = (cell: DayCell) => {
+  const handleCellHover = (cell: DayCellViewModel) => {
     if (interactive && onDateHover) onDateHover(cell.date);
   };
   const handleMouseLeave = () => {
@@ -291,7 +237,18 @@
   );
   const weekdays = $derived(getWeekdayHeaders(locale, weekStart));
   // 週番号は表示時のみ計算する。グリッドと同じ月単位の依存
-  const weekNumbers = $derived(showWeekNumbers ? grid.map(weekOf) : null);
+  const weekNumbers = $derived(
+    showWeekNumbers
+      ? grid.map((row) =>
+          getWeekNumberForRow(
+            row,
+            yearMonth.year,
+            yearMonth.month,
+            weekStart,
+          ),
+        )
+      : null,
+  );
   // 行ヘッダーの accessible name は行ごとに一意でなければ識別できないため
   // ラベル＋週番号を組み合わせる（aria-label が内容の数字を上書きしないように）。
   // 関数にして locale・weekNumbers を追跡する
@@ -399,23 +356,23 @@
                   class={cell.className}
                   aria-selected={cell.isSelected || undefined}
                   aria-current={cell.state.isToday ? "date" : undefined}
-                  aria-disabled={cell.isDisabled || undefined}
+                  aria-disabled={cell.state.isDisabled || undefined}
                 >
                   {#if interactive}
                     <button
                       type="button"
                       class="calendar-day-btn"
-                      onclick={cell.isDisabled ? undefined : () => handleCellClick(cell)}
-                      onmouseenter={cell.isDisabled ? undefined : () => handleCellHover(cell)}
-                      tabindex={cell.isCursor ? 0 : -1}
-                      data-cursor={cell.isCursor ? "true" : undefined}
+                      onclick={cell.state.isDisabled ? undefined : () => handleCellClick(cell)}
+                      onmouseenter={cell.state.isDisabled ? undefined : () => handleCellHover(cell)}
+                      tabindex={cell.isFocusable ? 0 : -1}
+                      data-cursor={cell.isFocusable ? "true" : undefined}
                       aria-label={formatCellLabel(
                         locale,
                         yearMonth.year,
                         yearMonth.month,
                         day,
                       )}
-                      disabled={cell.isDisabled}
+                      disabled={cell.state.isDisabled}
                     >
                       {#if renderCell}
                         {@const rendered = renderCell(day, cell.date, cell.state, cellData?.(cell.date))}
