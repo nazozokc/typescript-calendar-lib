@@ -171,6 +171,17 @@ export function isAfter(date: Date, other: Date): boolean {
   return date.getTime() > other.getTime();
 }
 
+/** 同じ日付か（日のみ比較し、時刻は無視） */
+export function isSameDay(a: Date, b: Date): boolean {
+  assertValidDate(a);
+  assertValidDate(b);
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
 /** 同じ年月か（日は無視） */
 export function isSameMonth(a: Date, b: Date): boolean {
   assertValidDate(a);

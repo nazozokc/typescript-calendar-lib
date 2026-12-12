@@ -1,3 +1,5 @@
+export type { CalendarCellState } from "./cell-state.ts";
+export { getCalendarCellState } from "./cell-state.ts";
 export {
   addDays,
   addMonths,
@@ -17,6 +19,7 @@ export {
   getWeekOfYear,
   isAfter,
   isBefore,
+  isSameDay,
   isSameMonth,
   isSameYear,
   isWeekend,
@@ -25,6 +28,7 @@ export {
   startOfWeek,
   startOfYear,
 } from "./date-math.ts";
+export { buildMonthGrid } from "./grid.ts";
 export {
   addBusinessDays,
   diffInBusinessDays,
@@ -41,6 +45,19 @@ export {
   getWeekdayHeaders,
   LOCALES,
 } from "./locale.ts";
+export {
+  daysInMonth,
+  firstDayOfMonth,
+  getYearMonth,
+  isLeapYear,
+  lastDayOfMonth,
+} from "./month.ts";
+export type { DateRange } from "./range.ts";
+export {
+  getMonthRange,
+  isDateInRange,
+  sortRange,
+} from "./range.ts";
 export type {
   CalendarOptions,
   CalendarRangeOptions,
@@ -51,20 +68,6 @@ export type {
   RenderMonthOptions,
   WeekStart,
 } from "./types.ts";
-export type { CalendarCellState, DateRange } from "./utils.ts";
-export {
-  buildMonthGrid,
-  daysInMonth,
-  firstDayOfMonth,
-  getCalendarCellState,
-  getMonthRange,
-  getYearMonth,
-  isDateInRange,
-  isLeapYear,
-  isSameDay,
-  lastDayOfMonth,
-  sortRange,
-} from "./utils.ts";
 export {
   assertValidDate,
   createDate,
