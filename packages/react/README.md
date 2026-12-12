@@ -145,6 +145,7 @@ function App() {
     setCursorToDate, // (date) => void — move cursor to a date (same month only)
     selectDateAt, // (date) => void — move cursor to a date and select it
     selectRange, // (from, to) => void — set a committed range (range mode)
+    applyKeyAction,
     clearSelection,
     cursorDate, // Date | null
     selectedDate, // Date | null
