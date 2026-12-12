@@ -24,3 +24,40 @@ export function getSwipeDirection(
   if (Math.abs(dx) <= Math.abs(dy) * 1.5) return null;
   return dx < 0 ? "next" : "prev";
 }
+
+/** ポインタの押下から離すまでを追跡するスワイプ判定器 */
+export interface SwipeTracker {
+  /** pointerdown の座標を記録する */
+  start(point: SwipePoint, pointerId: number): void;
+  /**
+   * pointerup の座標で方向を判定する。押下が無い・pointerId が違う・
+   * 閾値未満なら null。呼ぶと追跡状態はリセットされる。
+   */
+  end(point: SwipePoint, pointerId: number): "prev" | "next" | null;
+  /** pointercancel などで追跡を破棄する */
+  cancel(): void;
+}
+
+/**
+ * スワイプ判定の状態機械を生成する。
+ *
+ * React / Svelte のどちらでも同じ手順（pointerdown で start、pointerup で end）
+ * になるよう、フレームワーク非依存の形で持つ。
+ */
+export function createSwipeTracker(threshold = 50): SwipeTracker {
+  let start: (SwipePoint & { pointerId: number }) | null = null;
+  return {
+    start(point, pointerId) {
+      start = { x: point.x, y: point.y, pointerId };
+    },
+    end(point, pointerId) {
+      const from = start;
+      start = null;
+      if (from === null || from.pointerId !== pointerId) return null;
+      return getSwipeDirection(from, point, threshold);
+    },
+    cancel() {
+      start = null;
+    },
+  };
+}
