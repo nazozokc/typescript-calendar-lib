@@ -42,8 +42,8 @@ export interface ParseResult {
   version?: boolean;
 }
 
-const THEMES: readonly ThemeName[] = ["default", "modern"];
-const COLOR_SCHEMES: readonly ColorSchemeName[] = [
+const TEXT_THEMES: readonly ThemeName[] = ["default", "modern"];
+const TEXT_COLOR_SCHEMES: readonly ColorSchemeName[] = [
   "default",
   "ocean",
   "forest",
@@ -244,8 +244,8 @@ export function parseArgs(args: readonly string[]): ParseResult {
   }
 
   const choiceTable: Array<[string | undefined, readonly string[], string]> = [
-    [result.theme, THEMES, "theme"],
-    [result.colorScheme, COLOR_SCHEMES, "color-scheme"],
+    [result.theme, TEXT_THEMES, "theme"],
+    [result.colorScheme, TEXT_COLOR_SCHEMES, "color-scheme"],
     [result.locale, LOCALE_LIST, "locale"],
     [result.holidayLocale, LOCALE_LIST, "holiday-locale"],
     [result.weekStart, WEEK_STARTS, "week-start"],

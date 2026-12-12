@@ -1,5 +1,5 @@
 // ─── テーマ ───────────────────────────────────────────────
-// 文字ベースのテーマ（ThemeName / FrameChars / Theme / THEMES / resolveTheme）は
+// 文字ベースのテーマ（ThemeName / FrameChars / Theme / TEXT_THEMES / resolveTextTheme）は
 // tui の headless 定義をそのまま使用する（cli は唯一の消費者であり、複製しない）。
 
 export type { FrameChars, ThemeName } from "@typescript-calendar-lib/tui";
@@ -9,7 +9,7 @@ import type { Theme } from "@typescript-calendar-lib/tui";
 /** 文字ベースの見た目定義。tui の Theme と同一 */
 export type CliTheme = Theme;
 
-export { resolveTheme, THEMES } from "@typescript-calendar-lib/tui";
+export { resolveTextTheme, TEXT_THEMES } from "@typescript-calendar-lib/tui";
 
 // ─── カラースキーム ───────────────────────────────────────
 
@@ -40,7 +40,7 @@ export interface CliPalette {
   dim?: number;
 }
 
-export const COLOR_SCHEMES: Record<ColorSchemeName, CliPalette> = {
+export const TEXT_COLOR_SCHEMES: Record<ColorSchemeName, CliPalette> = {
   /** 従来どおり。着色は range(黄) と highlight(反転) のみ */
   default: {
     range: 33,
@@ -97,12 +97,12 @@ export const COLOR_SCHEMES: Record<ColorSchemeName, CliPalette> = {
   },
 };
 
-export function resolveColorScheme(
+export function resolveTextColorScheme(
   scheme?: ColorSchemeName | CliPalette,
 ): CliPalette {
   return typeof scheme === "string"
-    ? Object.hasOwn(COLOR_SCHEMES, scheme)
-      ? COLOR_SCHEMES[scheme]
-      : COLOR_SCHEMES.default
-    : (scheme ?? COLOR_SCHEMES.default);
+    ? Object.hasOwn(TEXT_COLOR_SCHEMES, scheme)
+      ? TEXT_COLOR_SCHEMES[scheme]
+      : TEXT_COLOR_SCHEMES.default
+    : (scheme ?? TEXT_COLOR_SCHEMES.default);
 }

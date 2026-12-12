@@ -1,4 +1,8 @@
-import type { Direction, MonthDirection } from "./types.ts";
+import { createDate, lastDayOfMonth } from "@typescript-calendar-lib/core";
+import { moveCursor, setCursorToDate } from "./cursor.ts";
+import { navigateMonth, navigateYear } from "./navigation.ts";
+import { clearSelection } from "./selection.ts";
+import type { CalendarState, Direction, MonthDirection } from "./types.ts";
 
 // ─── キーボード入力 ───────────────────────────────────────
 
@@ -60,4 +64,44 @@ export function keyToAction(
   }
   // Object.prototype 由来のキー（"constructor" 等）を誤って返さない
   return Object.hasOwn(KEY_ACTIONS, key) ? KEY_ACTIONS[key] : undefined;
+}
+
+/**
+ * キーアクションを状態遷移として適用する。
+ *
+ * カーソル移動・月/年移動・月の先頭/末尾・選択解除を 1 か所に集約する。
+ * React / Svelte の InteractiveCalendar は「表示月が変わったら通知」などの
+ * フレームワーク固有のポリシーだけを持ち、状態遷移はここに委譲する。
+ */
+export function applyKeyAction<T>(
+  state: CalendarState<T>,
+  action: CalendarKeyAction,
+): CalendarState<T> {
+  switch (action) {
+    case "prev":
+      return navigateMonth(state, "prev");
+    case "next":
+      return navigateMonth(state, "next");
+    case "prevYear":
+      return navigateYear(state, "prev");
+    case "nextYear":
+      return navigateYear(state, "next");
+    case "firstDay":
+      return setCursorToDate(state, createDate(state.year, state.month - 1, 1));
+    case "lastDay":
+      return setCursorToDate(state, lastDayOfMonth(state.year, state.month));
+    case "clear":
+      return clearSelection(state);
+    default:
+      return isDirection(action) ? moveCursor(state, action) : state;
+  }
+}
+
+function isDirection(action: string): action is Direction {
+  return (
+    action === "up" ||
+    action === "down" ||
+    action === "left" ||
+    action === "right"
+  );
 }

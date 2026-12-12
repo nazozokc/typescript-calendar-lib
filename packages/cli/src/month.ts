@@ -16,7 +16,7 @@ import {
 } from "./align.ts";
 import { colorize } from "./ansi.ts";
 import { bottomBorder, innerWidth, separatorRow, topBorder } from "./border.ts";
-import { resolveColorScheme, resolveTheme } from "./theme.ts";
+import { resolveTextColorScheme, resolveTextTheme } from "./theme.ts";
 import type { RenderMonthOptions } from "./types.ts";
 
 /** 週番号の表示幅（最大 2 桁: 1-53） */
@@ -47,8 +47,8 @@ export function renderMonth(
     showWeekNumbers = false,
   } = options;
 
-  const theme = resolveTheme(themeOption);
-  const palette = resolveColorScheme(schemeOption);
+  const theme = resolveTextTheme(themeOption);
+  const palette = resolveTextColorScheme(schemeOption);
   const frame = theme.frame;
 
   const title = `${getMonthName(locale, month)} ${year}`;

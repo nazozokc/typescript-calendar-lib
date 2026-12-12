@@ -3,7 +3,7 @@ import { displayWidth } from "./align.ts";
 import { separatorRow } from "./border.ts";
 import { renderMonth, renderYear } from "./render.ts";
 import type { FrameChars } from "./theme.ts";
-import { COLOR_SCHEMES, resolveColorScheme } from "./theme.ts";
+import { resolveTextColorScheme, TEXT_COLOR_SCHEMES } from "./theme.ts";
 
 describe("separatorRow", () => {
   const asciiFrame: FrameChars = {
@@ -28,12 +28,14 @@ describe("separatorRow", () => {
   });
 });
 
-describe("resolveColorScheme", () => {
+describe("resolveTextColorScheme", () => {
   test("Object.prototype 由来のキーは default にフォールバックする", () => {
     // @ts-expect-error 不正なスキーム名
-    expect(resolveColorScheme("constructor")).toBe(COLOR_SCHEMES.default);
+    expect(resolveTextColorScheme("constructor")).toBe(
+      TEXT_COLOR_SCHEMES.default,
+    );
     // @ts-expect-error 不正なスキーム名
-    expect(resolveColorScheme("toString")).toBe(COLOR_SCHEMES.default);
+    expect(resolveTextColorScheme("toString")).toBe(TEXT_COLOR_SCHEMES.default);
   });
 });
 

@@ -11,10 +11,10 @@ export type {
   ThemeName,
 } from "./theme.ts";
 export {
-  COLOR_SCHEMES,
-  resolveColorScheme,
-  resolveTheme,
-  THEMES,
+  resolveTextColorScheme,
+  resolveTextTheme,
+  TEXT_COLOR_SCHEMES,
+  TEXT_THEMES,
 } from "./theme.ts";
 export type {
   CalendarOptions,

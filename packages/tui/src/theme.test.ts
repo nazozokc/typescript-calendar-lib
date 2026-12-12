@@ -1,60 +1,62 @@
 import { describe, expect, test } from "vitest";
 import {
-  COLOR_SCHEMES,
-  resolveColorScheme,
-  resolveTheme,
-  THEMES,
+  resolveTextColorScheme,
+  resolveTextTheme,
+  TEXT_COLOR_SCHEMES,
+  TEXT_THEMES,
 } from "./theme.ts";
 
-describe("resolveTheme", () => {
+describe("resolveTextTheme", () => {
   test("省略時は default", () => {
-    expect(resolveTheme()).toBe(THEMES.default);
-    expect(resolveTheme().frame).toBeNull();
+    expect(resolveTextTheme()).toBe(TEXT_THEMES.default);
+    expect(resolveTextTheme().frame).toBeNull();
   });
 
   test("名前で解決できる", () => {
-    expect(resolveTheme("modern").frame?.topLeft).toBe("┌");
-    expect(resolveTheme("modern").separator).toBe("│");
+    expect(resolveTextTheme("modern").frame?.topLeft).toBe("┌");
+    expect(resolveTextTheme("modern").separator).toBe("│");
   });
 
   test("不明な名前は default にフォールバックする", () => {
     // @ts-expect-error 不明なテーマ名
-    expect(resolveTheme("unknown")).toBe(THEMES.default);
+    expect(resolveTextTheme("unknown")).toBe(TEXT_THEMES.default);
     // Object.prototype 由来のキーもフォールバックする
     // @ts-expect-error 不正なテーマ名
-    expect(resolveTheme("constructor")).toBe(THEMES.default);
+    expect(resolveTextTheme("constructor")).toBe(TEXT_THEMES.default);
     // @ts-expect-error 不正なテーマ名
-    expect(resolveTheme("toString")).toBe(THEMES.default);
+    expect(resolveTextTheme("toString")).toBe(TEXT_THEMES.default);
   });
 
   test("カスタムテーマを受け付ける", () => {
     const custom = { cellWidth: 2, separator: "|", frame: null };
-    expect(resolveTheme(custom)).toBe(custom);
+    expect(resolveTextTheme(custom)).toBe(custom);
   });
 });
 
-describe("resolveColorScheme", () => {
+describe("resolveTextColorScheme", () => {
   test("省略時は default", () => {
-    expect(resolveColorScheme()).toBe(COLOR_SCHEMES.default);
+    expect(resolveTextColorScheme()).toBe(TEXT_COLOR_SCHEMES.default);
   });
 
   test("default は range のみ黄色", () => {
-    const s = resolveColorScheme("default");
+    const s = resolveTextColorScheme("default");
     expect(s.range.fg).toBe(33);
     expect(s.day).toEqual({});
   });
 
   test("ocean は highlight が reverse", () => {
-    const s = resolveColorScheme("ocean");
+    const s = resolveTextColorScheme("ocean");
     expect(s.highlight.reverse).toBe(true);
     expect(s.title.fg).toBe(36);
   });
 
   test("Object.prototype 由来のキーは default にフォールバックする", () => {
     // @ts-expect-error 不正なスキーム名
-    expect(resolveColorScheme("constructor")).toBe(COLOR_SCHEMES.default);
+    expect(resolveTextColorScheme("constructor")).toBe(
+      TEXT_COLOR_SCHEMES.default,
+    );
     // @ts-expect-error 不正なスキーム名
-    expect(resolveColorScheme("toString")).toBe(COLOR_SCHEMES.default);
+    expect(resolveTextColorScheme("toString")).toBe(TEXT_COLOR_SCHEMES.default);
   });
 
   test("カスタムスキームを受け付ける", () => {
@@ -69,6 +71,6 @@ describe("resolveColorScheme", () => {
       dim: {},
       frame: {},
     };
-    expect(resolveColorScheme(custom)).toBe(custom);
+    expect(resolveTextColorScheme(custom)).toBe(custom);
   });
 });
