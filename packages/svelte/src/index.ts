@@ -15,7 +15,6 @@ export {
   getSelectionCellClasses,
   joinCellClassLists,
 } from "@typescript-calendar-lib/web";
-export { buildRangePreview } from "./range-preview.js";
 export type {
   CalendarCustomSize,
   CalendarSize,

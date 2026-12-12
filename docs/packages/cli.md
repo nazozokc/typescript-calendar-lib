@@ -168,13 +168,13 @@ interface FrameChars {
 
 The built-in `"modern"` theme uses `┌ ┐ └ ┘ ─ │ ┬ ┴`.
 
-### `THEMES`
+### `TEXT_THEMES`
 
 ```ts
-const THEMES: Record<ThemeName, CliTheme>;
+const TEXT_THEMES: Record<ThemeName, CliTheme>;
 ```
 
-### `resolveTheme(theme?)`
+### `resolveTextTheme(theme?)`
 
 Resolves a `ThemeName | CliTheme` to a `CliTheme` (defaults to `"default"`).
 
@@ -221,7 +221,7 @@ calendar({
 });
 ```
 
-### `COLOR_SCHEMES` and `resolveColorScheme(scheme?)`
+### `TEXT_COLOR_SCHEMES` and `resolveTextColorScheme(scheme?)`
 
 Predefined schemes and the resolver (defaults to `"default"`).
 
@@ -341,10 +341,10 @@ import {
   calendar,
   calendarRange,
   calendarYear,
-  COLOR_SCHEMES,
-  resolveColorScheme,
-  resolveTheme,
-  THEMES,
+  TEXT_COLOR_SCHEMES,
+  resolveTextColorScheme,
+  resolveTextTheme,
+  TEXT_THEMES,
 } from "@typescript-calendar-lib/cli";
 
 import type {

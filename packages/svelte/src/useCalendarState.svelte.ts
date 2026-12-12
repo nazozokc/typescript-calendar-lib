@@ -1,11 +1,13 @@
 import type { DateRange } from "@typescript-calendar-lib/core";
 import type {
+  CalendarKeyAction,
   CalendarState,
   CalendarStateOptions,
   Direction,
   MonthDirection,
 } from "@typescript-calendar-lib/tui";
 import {
+  applyKeyAction as applyKeyActionToState,
   clearSelection,
   createCalendarState,
   getCursorDate,
@@ -87,6 +89,11 @@ export interface UseCalendarStateReturn {
   selectRange: (from: Date, to: Date) => void;
   /** 選択を解除 */
   clearSelection: () => void;
+  /**
+   * キーボード操作（矢印/PageUp/PageDown/Home/End/Escape）を適用する。
+   * 制御モードでは表示月の変更を `onMonthChange` に委譲する。
+   */
+  applyKeyAction: (action: CalendarKeyAction) => void;
   /** カーソル位置の日付（null の場合あり） */
   cursorDate: Date | null;
   /** 選択済み日付（null の場合あり） */
@@ -239,6 +246,9 @@ export function useCalendarState(
     },
     clearSelection: () => {
       state = clearSelection(state);
+    },
+    applyKeyAction: (action: CalendarKeyAction) => {
+      applyNavigation(applyKeyActionToState(state, action));
     },
     setHoveredDate: (date: Date | null) => {
       hoveredDate = date;

@@ -6,7 +6,7 @@ export {
   snapCursor,
 } from "./cursor.ts";
 export type { CalendarKeyAction } from "./keyboard.ts";
-export { keyToAction } from "./keyboard.ts";
+export { applyKeyAction, keyToAction } from "./keyboard.ts";
 export { buildMonthData } from "./month-data.ts";
 export {
   goToDate,
@@ -41,10 +41,10 @@ export type {
   ThemeName,
 } from "./theme.ts";
 export {
-  COLOR_SCHEMES,
-  resolveColorScheme,
-  resolveTheme,
-  THEMES,
+  resolveTextColorScheme,
+  resolveTextTheme,
+  TEXT_COLOR_SCHEMES,
+  TEXT_THEMES,
 } from "./theme.ts";
 export type {
   CalendarCell,

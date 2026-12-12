@@ -79,8 +79,7 @@ Run the component through a Svelte compiler such as Vite or SvelteKit; the packa
 | `rangePreview`    | `{ from: Date; to: Date }`                             | —           | Candidate range preview (hover preview), rendered with the `is-in-range-preview` class                                                                                              |
 | `isDateDisabled`  | `(date: Date) => boolean`                              | —           | Mark dates as non-selectable in interactive mode (`is-disabled` class)                                                                                                              |
 | `today`           | `Date`                                                 | —           | Reference date for "today" styling                                                                                                                                                  |
-| `selected`        | `Date \| null`                                         | —           | Selected date (`.is-selected` class, `aria-selected` on the gridcell)                                                                                                               |
-| `selectedDate`    | `Date \| null`                                         | —           | Alias of `selected` matching the React prop name; takes precedence when both are given                                                                                              |
+| `selectedDate`    | `Date \| null`                                         | —           | Selected date (`.is-selected` class, `aria-selected` on the gridcell)                                                                                                               |
 | `cursorDate`      | `Date \| null`                                         | —           | Cursor position (`.is-cursor` class)                                                                                                                                                |
 | `hoveredDate`     | `Date \| null`                                         | —           | Hovered date (`.is-hovered` class)                                                                                                                                                  |
 | `theme`           | `ThemeName \| SvelteTheme`                             | `"default"` | CSS class-based theme                                                                                                                                                               |
@@ -193,7 +192,7 @@ Set `interactive` to make day cells clickable. Each cell becomes a `<button clas
   year={2026}
   month={9}
   interactive
-  selected={cal.selectedDate}
+  selectedDate={cal.selectedDate}
   cursorDate={cal.cursorDate}
   onDateClick={(date) => console.log("Selected", date)}
   onDateHover={(date) => console.log("Hovered", date)}
@@ -245,7 +244,7 @@ For full interactivity (cursor movement, month navigation, selection), use the `
 > <Calendar
 >   year={cal.state.year}
 >   month={cal.state.month}
->   selected={cal.selectedDate}
+>   selectedDate={cal.selectedDate}
 >   cursorDate={cal.cursorDate}
 >   interactive
 > />
@@ -254,26 +253,27 @@ For full interactivity (cursor movement, month navigation, selection), use the `
 
 ### Return value
 
-| Field             | Type                                    | Description                                                         |
-| :---------------- | :-------------------------------------- | :------------------------------------------------------------------ |
-| `state`           | `CalendarState`                         | Current calendar state (from tui)                                   |
-| `goNext`          | `() => void`                            | Move to next month                                                  |
-| `goPrev`          | `() => void`                            | Move to previous month                                              |
-| `goToday`         | `() => void`                            | Jump to today's month                                               |
-| `navigateYear`    | `(direction: MonthDirection) => void`   | Move to the previous/next year (`"prev"` / `"next"`)                |
-| `goToMonth`       | `(year: number, month: number) => void` | Jump to a specific year and month                                   |
-| `goToDate`        | `(date: Date) => void`                  | Jump to a date's month and put the cursor on that date              |
-| `moveCursor`      | `(direction: Direction) => void`        | Move cursor: `"up"` / `"down"` / `"left"` / `"right"`               |
-| `selectDate`      | `() => void`                            | Select the date under the cursor                                    |
-| `selectDateAt`    | `(date: Date) => void`                  | Move cursor to a date and select it (useful for mouse click)        |
-| `selectRange`     | `(from: Date, to: Date) => void`        | Set a committed range directly (range mode)                         |
-| `setCursorToDate` | `(date: Date) => void`                  | Move the cursor to a specific date (no-op if outside current month) |
-| `clearSelection`  | `() => void`                            | Clear the selection                                                 |
-| `cursorDate`      | `Date \| null`                          | Date under the cursor                                               |
-| `selectedDate`    | `Date \| null`                          | Currently selected date                                             |
-| `selectedRange`   | `DateRange \| null`                     | Committed selection range (range mode)                              |
-| `hoveredDate`     | `Date \| null`                          | Currently hovered date                                              |
-| `setHoveredDate`  | `(date: Date \| null) => void`          | Set or clear the hovered date                                       |
+| Field             | Type                                    | Description                                                                |
+| :---------------- | :-------------------------------------- | :------------------------------------------------------------------------- |
+| `state`           | `CalendarState`                         | Current calendar state (from tui)                                          |
+| `goNext`          | `() => void`                            | Move to next month                                                         |
+| `goPrev`          | `() => void`                            | Move to previous month                                                     |
+| `goToday`         | `() => void`                            | Jump to today's month                                                      |
+| `navigateYear`    | `(direction: MonthDirection) => void`   | Move to the previous/next year (`"prev"` / `"next"`)                       |
+| `goToMonth`       | `(year: number, month: number) => void` | Jump to a specific year and month                                          |
+| `goToDate`        | `(date: Date) => void`                  | Jump to a date's month and put the cursor on that date                     |
+| `moveCursor`      | `(direction: Direction) => void`        | Move cursor: `"up"` / `"down"` / `"left"` / `"right"`                      |
+| `selectDate`      | `() => void`                            | Select the date under the cursor                                           |
+| `selectDateAt`    | `(date: Date) => void`                  | Move cursor to a date and select it (useful for mouse click)               |
+| `selectRange`     | `(from: Date, to: Date) => void`        | Set a committed range directly (range mode)                                |
+| `setCursorToDate` | `(date: Date) => void`                  | Move the cursor to a specific date (no-op if outside current month)        |
+| `clearSelection`  | `() => void`                            | Clear the selection                                                        |
+| `applyKeyAction`  | `(action: CalendarKeyAction) => void`   | Apply a keyboard action (arrows / PageUp / PageDown / Home / End / Escape) |
+| `cursorDate`      | `Date \| null`                          | Date under the cursor                                                      |
+| `selectedDate`    | `Date \| null`                          | Currently selected date                                                    |
+| `selectedRange`   | `DateRange \| null`                     | Committed selection range (range mode)                                     |
+| `hoveredDate`     | `Date \| null`                          | Currently hovered date                                                     |
+| `setHoveredDate`  | `(date: Date \| null) => void`          | Set or clear the hovered date                                              |
 
 ## Range selection
 
@@ -470,7 +470,6 @@ Each day cell gets semantic classes you can target with CSS. The table is labell
 ```ts
 import Calendar, {
   Calendar,
-  buildRangePreview,
   buildSizeStyle,
   COLOR_SCHEMES,
   getBlankClasses,

@@ -11,7 +11,7 @@ import {
   isSameDay,
   lastDayOfMonth,
   sortRange,
-} from "./utils.ts";
+} from "./index.ts";
 
 describe("firstDayOfMonth", () => {
   test("1月の月初", () => {

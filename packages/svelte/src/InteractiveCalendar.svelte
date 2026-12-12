@@ -1,19 +1,20 @@
 <script lang="ts">
   import type { CalendarCellState, CalendarOptions } from "@typescript-calendar-lib/core";
   import {
-    createDate,
     getMonthName,
     getYearMonth,
-    lastDayOfMonth,
-    MAX_YEAR,
-    MIN_YEAR,
+    sortRange,
   } from "@typescript-calendar-lib/core";
   import type { SelectionMode } from "@typescript-calendar-lib/tui";
   import { keyToAction } from "@typescript-calendar-lib/tui";
-  import { getSwipeDirection, uiString } from "@typescript-calendar-lib/web";
+  import {
+    createSwipeTracker,
+    getYearOptions,
+    MONTH_NUMBERS,
+    uiString,
+  } from "@typescript-calendar-lib/web";
   import type { Snippet } from "svelte";
   import Calendar from "./Calendar.svelte";
-  import { buildRangePreview } from "./range-preview.js";
   import type { CalendarSize } from "./size.js";
   import type { CSSProperties } from "./style.js";
   import type {
@@ -165,7 +166,7 @@
 
   // 確定した選択範囲があればそれを、なければ選択日〜ホバー日のプレビューを表示する
   const rangePreview = $derived(
-    cal.selectedRange ?? buildRangePreview(cal.selectedDate, cal.hoveredDate),
+    cal.selectedRange ?? sortRange(cal.selectedDate, cal.hoveredDate),
   );
 
   // カーソルが動いたときだけ、そのセルへフォーカスを移す（初回マウントでは動かさない）。
@@ -186,68 +187,39 @@
     const action = keyToAction(event.key, event);
     if (action === undefined) return;
     event.preventDefault();
-    switch (action) {
-      case "prev":
-        cal.goPrev();
-        break;
-      case "next":
-        cal.goNext();
-        break;
-      case "prevYear":
-        cal.navigateYear("prev");
-        break;
-      case "nextYear":
-        cal.navigateYear("next");
-        break;
-      case "firstDay":
-        cal.setCursorToDate(createDate(cal.state.year, cal.state.month - 1, 1));
-        break;
-      case "lastDay":
-        cal.setCursorToDate(lastDayOfMonth(cal.state.year, cal.state.month));
-        break;
-      case "clear":
-        cal.clearSelection();
-        break;
-      default:
-        cal.moveCursor(action);
-    }
+    cal.applyKeyAction(action);
   };
 
   // スワイプは pointerdown/up の座標差だけで判定する。タップは移動量が
   // 閾値未満なので選択動作と衝突しない。
-  let swipeStart: { x: number; y: number; pointerId: number } | null = null;
+  const swipeTracker = createSwipeTracker();
   const handlePointerDown = (event: PointerEvent) => {
     if (!swipeToNavigate) return;
-    swipeStart = {
-      x: event.clientX,
-      y: event.clientY,
-      pointerId: event.pointerId,
-    };
+    swipeTracker.start(
+      { x: event.clientX, y: event.clientY },
+      event.pointerId,
+    );
   };
   const handlePointerUp = (event: PointerEvent) => {
-    const start = swipeStart;
-    swipeStart = null;
     // ジェスチャ中に無効化されたら、pointerdown 時の状態に関係なくキャンセルする
-    if (!swipeToNavigate) return;
-    if (start === null || start.pointerId !== event.pointerId) return;
-    const direction = getSwipeDirection(start, {
-      x: event.clientX,
-      y: event.clientY,
-    });
+    if (!swipeToNavigate) {
+      swipeTracker.cancel();
+      return;
+    }
+    const direction = swipeTracker.end(
+      { x: event.clientX, y: event.clientY },
+      event.pointerId,
+    );
     if (direction === "next") cal.goNext();
     if (direction === "prev") cal.goPrev();
   };
   const handlePointerCancel = () => {
-    swipeStart = null;
+    swipeTracker.cancel();
   };
 
   const displayLocale = $derived(cal.state.options.locale ?? "en");
-  const months = Array.from({ length: 12 }, (_, i) => i + 1);
-  const years = $derived(
-    Array.from({ length: 21 }, (_, i) => cal.state.year - 10 + i).filter(
-      (year) => year >= MIN_YEAR && year <= MAX_YEAR,
-    ),
-  );
+  const months = MONTH_NUMBERS;
+  const years = $derived(getYearOptions(cal.state.year));
 </script>
 
 <div bind:this={root} class="interactive-calendar">

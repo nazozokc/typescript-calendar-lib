@@ -37,7 +37,7 @@ export interface Theme {
   frame: FrameChars | null;
 }
 
-export const THEMES: Record<ThemeName, Theme> = {
+export const TEXT_THEMES: Record<ThemeName, Theme> = {
   default: {
     cellWidth: 3,
     separator: " ",
@@ -61,10 +61,12 @@ export const THEMES: Record<ThemeName, Theme> = {
   },
 };
 
-export function resolveTheme(theme?: ThemeName | Theme): Theme {
-  if (theme === undefined) return THEMES.default;
+export function resolveTextTheme(theme?: ThemeName | Theme): Theme {
+  if (theme === undefined) return TEXT_THEMES.default;
   if (typeof theme === "string") {
-    return Object.hasOwn(THEMES, theme) ? THEMES[theme] : THEMES.default;
+    return Object.hasOwn(TEXT_THEMES, theme)
+      ? TEXT_THEMES[theme]
+      : TEXT_THEMES.default;
   }
   return theme;
 }
@@ -123,7 +125,7 @@ const scheme = (
   frame: { fg: color },
 });
 
-export const COLOR_SCHEMES: Record<ColorSchemeName, ColorScheme> = {
+export const TEXT_COLOR_SCHEMES: Record<ColorSchemeName, ColorScheme> = {
   /** 従来どおり。着色は range(黄) と highlight(反転) のみ */
   default: {
     title: {},
@@ -142,14 +144,14 @@ export const COLOR_SCHEMES: Record<ColorSchemeName, ColorScheme> = {
   mono: scheme(37, 90, 90),
 };
 
-export function resolveColorScheme(
+export function resolveTextColorScheme(
   scheme?: ColorSchemeName | ColorScheme,
 ): ColorScheme {
-  if (scheme === undefined) return COLOR_SCHEMES.default;
+  if (scheme === undefined) return TEXT_COLOR_SCHEMES.default;
   if (typeof scheme === "string") {
-    return Object.hasOwn(COLOR_SCHEMES, scheme)
-      ? COLOR_SCHEMES[scheme]
-      : COLOR_SCHEMES.default;
+    return Object.hasOwn(TEXT_COLOR_SCHEMES, scheme)
+      ? TEXT_COLOR_SCHEMES[scheme]
+      : TEXT_COLOR_SCHEMES.default;
   }
   return scheme;
 }

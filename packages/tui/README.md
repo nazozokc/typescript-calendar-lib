@@ -375,7 +375,7 @@ interface ColorScheme {
 }
 ```
 
-### `THEMES` / `COLOR_SCHEMES` / `resolveTheme` / `resolveColorScheme`
+### `TEXT_THEMES` / `TEXT_COLOR_SCHEMES` / `resolveTextTheme` / `resolveTextColorScheme`
 
 Same pattern as the `@typescript-calendar-lib/cli` package — predefined maps and resolvers accepting either a name or a custom object.
 
@@ -430,10 +430,11 @@ const onKey = (key: string) => {
 
 ```ts
 import {
+  applyKeyAction,
   buildMonthData,
   clampCursor,
   clearSelection,
-  COLOR_SCHEMES,
+  TEXT_COLOR_SCHEMES,
   createCalendarState,
   findDateCell,
   findFirstDayCell,
@@ -450,15 +451,15 @@ import {
   navigateMonth,
   navigateYear,
   rebuildState,
-  resolveColorScheme,
+  resolveTextColorScheme,
   resolveOptions,
-  resolveTheme,
+  resolveTextTheme,
   sameStateOptions,
   selectDate,
   selectDateAt,
   selectRange,
   setCursorToDate,
-  THEMES,
+  TEXT_THEMES,
   updateStateOptions,
 } from "@typescript-calendar-lib/tui";
 
